@@ -187,10 +187,18 @@ a {
   max-width: 100%; /* 親要素からはみ出さない */
 }
 
+/* SVGアニメーション全体の表示サイズ */
+.markdownx-preview .svg-player {
+    width: 100%;
+    max-width: 560px;
+    margin: 1.5rem auto;
+}
+
+/* SVGのレスポンシブ対応 */
 .markdownx-preview .svg-player svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
+    display: block;
+    max-width: 100%;
+    height: auto;
 }
 
 /* ブログ本文の見出し。保存済みHTMLのBootstrap余白指定も上書きする。 */
