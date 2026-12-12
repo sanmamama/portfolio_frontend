@@ -122,11 +122,19 @@ test('各タイムラインの操作、再レンダリング、本文の切り�
         expect(timelines.has(staticSvg)).toBe(false);
 
         const controls = within(article.getByRole('group', { name: '通信' }));
+        const secondControls = within(article.getByRole('group', { name: '排他制御' }));
         const click = name => fireEvent.click(controls.getByRole('button', { name, exact: true }));
-        click('再生');
+        const playbackButton = controls.getByRole('button', { name: '再生' });
+        expect(controls.getAllByRole('button')).toHaveLength(3);
+        playbackButton.focus();
+        fireEvent.click(playbackButton);
+        expect(controls.getByRole('button', { name: '一時停止' })).toBe(playbackButton);
+        expect(playbackButton).toHaveFocus();
+        expect(secondControls.getByRole('button', { name: '再生' })).toBeInTheDocument();
         first.setCurrentTime(0.75);
         click('一時停止');
         expect(timelines.get(first)).toEqual({ paused: true, time: 0.75 });
+        expect(controls.getByRole('button', { name: '再生' })).toBe(playbackButton);
         click('再生');
         expect(timelines.get(first)).toEqual({ paused: false, time: 0.75 });
 
@@ -143,6 +151,7 @@ test('各タイムラインの操作、再レンダリング、本文の切り�
         first.setCurrentTime(0.5);
         click('停止');
         expect(timelines.get(first)).toEqual({ paused: true, time: 0 });
+        expect(controls.getByRole('button', { name: '再生' })).toBe(playbackButton);
         expect(timelines.get(second)).toEqual({ paused: true, time: 0 });
 
         click('再生');

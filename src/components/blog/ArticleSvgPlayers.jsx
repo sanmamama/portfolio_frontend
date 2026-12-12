@@ -10,15 +10,30 @@ function rewind(svg) {
 }
 
 function SvgPlayerControls({ svg }) {
+    const [paused, setPaused] = useState(() => svg.animationsPaused());
+
+    const togglePlayback = () => {
+        if (svg.animationsPaused()) {
+            svg.unpauseAnimations();
+        } else {
+            svg.pauseAnimations();
+        }
+        setPaused(svg.animationsPaused());
+    };
+
+    const stop = () => {
+        svg.pauseAnimations();
+        rewind(svg);
+        setPaused(true);
+    };
+
     return (
         <div className="d-flex flex-wrap gap-2 my-2" role="group"
             aria-label={svg.getAttribute('aria-label') || 'SVGアニメーションの操作'}>
-            <button type="button" className="btn btn-outline-secondary"
-                onClick={() => { if (svg.animationsPaused()) svg.unpauseAnimations(); }}>再生</button>
-            <button type="button" className="btn btn-outline-secondary"
-                onClick={() => svg.pauseAnimations()}>一時停止</button>
-            <button type="button" className="btn btn-outline-secondary"
-                onClick={() => { svg.pauseAnimations(); rewind(svg); }}>停止</button>
+            <button type="button" className="btn btn-outline-secondary" onClick={togglePlayback}>
+                {paused ? '再生' : '一時停止'}
+            </button>
+            <button type="button" className="btn btn-outline-secondary" onClick={stop}>停止</button>
             <button type="button" className="btn btn-outline-secondary"
                 onClick={() => rewind(svg)}>リセット</button>
         </div>
