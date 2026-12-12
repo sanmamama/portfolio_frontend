@@ -1,0 +1,59 @@
+import { useLayoutEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+
+const timelineMethods = [
+    'pauseAnimations', 'unpauseAnimations', 'setCurrentTime', 'getCurrentTime', 'animationsPaused',
+];
+
+function rewind(svg) {
+    if (svg.getCurrentTime() !== 0) svg.setCurrentTime(0);
+}
+
+function SvgPlayerControls({ svg }) {
+    return (
+        <div className="d-flex flex-wrap gap-2 my-2" role="group"
+            aria-label={svg.getAttribute('aria-label') || 'SVGアニメーションの操作'}>
+            <button type="button" className="btn btn-outline-secondary"
+                onClick={() => { if (svg.animationsPaused()) svg.unpauseAnimations(); }}>再生</button>
+            <button type="button" className="btn btn-outline-secondary"
+                onClick={() => svg.pauseAnimations()}>一時停止</button>
+            <button type="button" className="btn btn-outline-secondary"
+                onClick={() => { svg.pauseAnimations(); rewind(svg); }}>停止</button>
+            <button type="button" className="btn btn-outline-secondary"
+                onClick={() => rewind(svg)}>リセット</button>
+        </div>
+    );
+}
+
+export default function ArticleSvgPlayers({ bodyRef, bodyHtml }) {
+    const [players, setPlayers] = useState([]);
+
+    useLayoutEffect(() => {
+        const svgs = bodyRef.current?.querySelectorAll('.svg-player svg') || [];
+        const mountedPlayers = [];
+
+        for (const svg of svgs) {
+            if (svg.ownerSVGElement || !timelineMethods.every(method => typeof svg[method] === 'function')) {
+                continue;
+            }
+            svg.pauseAnimations();
+            svg.setCurrentTime(0);
+
+            const controls = document.createElement('div');
+            svg.after(controls);
+            mountedPlayers.push({ svg, controls });
+        }
+
+        setPlayers(mountedPlayers);
+        return () => {
+            for (const { svg, controls } of mountedPlayers) {
+                svg.pauseAnimations();
+                controls.remove();
+            }
+        };
+    }, [bodyRef, bodyHtml]);
+
+    return players.map(({ svg, controls }, index) =>
+        createPortal(<SvgPlayerControls svg={svg} />, controls, index)
+    );
+}

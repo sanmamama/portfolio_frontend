@@ -1,7 +1,8 @@
 
 import React, { useState, useEffect, useContext, useRef, useMemo  } from 'react';
 import { useParams} from 'react-router-dom';
-import DOMPurify from 'dompurify';
+import ArticleSvgPlayers from './ArticleSvgPlayers';
+import { sanitizeArticleHtml, sanitizeArticleToc } from './sanitizeArticleHtml';
 import { Link } from 'react-router-dom';
 import {BlogDataContext, useBlogResource} from "./providers/BlogDataProvider"
 import NotFound from '../NotFound'
@@ -136,21 +137,8 @@ const BlogDetail = () => {
 		};
 	}, [id, contentHtml]);
 
-	const sanitizedContent = useMemo(() => {
-		if (!data?.content_html) {
-			return '';
-		}
-
-		return DOMPurify.sanitize(data.content_html, {
-			ADD_TAGS: ['iframe'],
-			ADD_ATTR: [
-				'allow',
-				'allowfullscreen',
-				'loading',
-				'referrerpolicy',
-			],
-		});
-	}, [data?.content_html]);
+	const sanitizedContent = useMemo(() => sanitizeArticleHtml(contentHtml || ''), [contentHtml]);
+	const articleMarkup = useMemo(() => ({ __html: sanitizedContent }), [sanitizedContent]);
 
 	const formatDateToJapanese = (dateString) => {
 		const date = new Date(dateString);
@@ -161,7 +149,7 @@ const BlogDetail = () => {
 		return `${year}年${month}月${day}日`;
 	};
 
-    const sanitizedToc = useMemo(() => DOMPurify.sanitize(data?.toc_html || ''), [data?.toc_html]);
+    const sanitizedToc = useMemo(() => sanitizeArticleToc(data?.toc_html || ''), [data?.toc_html]);
     const handleLike = async () => {
         if (likePending.current) return;
         likePending.current = true;
@@ -257,12 +245,12 @@ const BlogDetail = () => {
 
 			<div className="markdownx">
 					<div
+						key={id}
 						ref={contentRef}
 						className="markdownx-preview"
-						dangerouslySetInnerHTML={{
-							__html: sanitizedContent
-						}}
+						dangerouslySetInnerHTML={articleMarkup}
 					/>
+					<ArticleSvgPlayers key={`players-${id}`} bodyRef={contentRef} bodyHtml={sanitizedContent} />
 					<div className="text-center mb-3">
 						<button className="btn btn-outline-primary  mt-3" onClick={handleLike} disabled={liking}>いいね！ ({data.likes})</button>
                         {likeError && <p role="alert">{likeError}</p>}
