@@ -113,12 +113,15 @@ test('各タイムラインの操作、再レンダリング、本文の切り�
         };
     }
     try {
-        const html = playerHtml('通信') + playerHtml('排他制御') + '<svg><circle r="4"/></svg>';
+        const html = playerHtml('通信') + playerHtml('排他制御') + `
+            <div class="svg-player"><svg><circle r="4"/></svg></div>
+            <svg><circle r="4"/></svg>`;
         const article = render(<Article html={html} />);
-        const [first, second, staticSvg] = article.container.querySelectorAll('svg');
+        const [first, second, wrappedStaticSvg, staticSvg] = article.container.querySelectorAll('svg');
         expect(article.getAllByRole('group')).toHaveLength(2);
         expect(timelines.get(first)).toEqual({ paused: true, time: 0 });
         expect(timelines.get(second)).toEqual({ paused: true, time: 0 });
+        expect(timelines.has(wrappedStaticSvg)).toBe(false);
         expect(timelines.has(staticSvg)).toBe(false);
 
         const controls = within(article.getByRole('group', { name: '通信' }));

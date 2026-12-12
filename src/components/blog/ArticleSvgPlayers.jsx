@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 const timelineMethods = [
     'pauseAnimations', 'unpauseAnimations', 'setCurrentTime', 'getCurrentTime', 'animationsPaused',
 ];
+const animationSelector = 'animate, animateMotion, animateTransform, set';
 
 function rewind(svg) {
     if (svg.getCurrentTime() !== 0) svg.setCurrentTime(0);
@@ -48,7 +49,8 @@ export default function ArticleSvgPlayers({ bodyRef, bodyHtml }) {
         const mountedPlayers = [];
 
         for (const svg of svgs) {
-            if (svg.ownerSVGElement || !timelineMethods.every(method => typeof svg[method] === 'function')) {
+            if (svg.ownerSVGElement || !svg.querySelector(animationSelector) ||
+                !timelineMethods.every(method => typeof svg[method] === 'function')) {
                 continue;
             }
             svg.pauseAnimations();
