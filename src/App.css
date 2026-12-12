@@ -190,7 +190,7 @@ a {
 /* SVGアニメーション全体の表示サイズ */
 .markdownx-preview .svg-player {
     width: 100%;
-    max-width: 560px;
+    max-width: 640px;
     margin: 1.5rem auto;
 }
 
